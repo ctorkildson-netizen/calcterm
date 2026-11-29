@@ -210,6 +210,40 @@ static int from_unicode(uint32_t u)
 		for (size_t i = 0; i < sizeof box / sizeof box[0]; i++)
 			if (u >= box[i].lo && u <= box[i].hi) return G_BASE + box[i].dec - 0x5F;
 	}
+	/* no glyph of its own: the nearest plain letter, so ANSI art and names read
+	   (ß as B, é as e, ² as 2) instead of a row of question marks */
+	if (u >= 0xA0 && u <= 0xFF) {
+		static const char latin1[] =
+			" !cL*Y|S\"Ca<--R-o+23'uP.,1o>%%%?"	/* A0-BF */
+			"AAAAAAACEEEEIIII"			/* C0-CF */
+			"DNOOOOOxOUUUUYPB"			/* D0-DF */
+			"aaaaaaaceeeeiiii"			/* E0-EF */
+			"dnooooo/ouuuuypy";			/* F0-FF */
+		return latin1[u - 0xA0];
+	}
+	switch (u) {
+	case 0x3B1: return 'a';		/* α */
+	case 0x393: return 'r';		/* Γ */
+	case 0x3A3: return 'E';		/* Σ */
+	case 0x3C3: return 'o';		/* σ */
+	case 0x3C4: return 't';		/* τ */
+	case 0x3A6: case 0x3C6: return 'o';	/* Φ φ */
+	case 0x398: return 'O';		/* Θ */
+	case 0x3A9: return 'O';		/* Ω */
+	case 0x3B4: return 'd';		/* δ */
+	case 0x3B5: return 'e';		/* ε */
+	case 0x221E: return '8';	/* ∞ */
+	case 0x2229: return 'n';	/* ∩ */
+	case 0x2261: return '=';	/* ≡ */
+	case 0x2248: return '~';	/* ≈ */
+	case 0x2219: return G_BASE + 0x7E - 0x5F;	/* ∙ */
+	case 0x221A: return 'v';	/* √ */
+	case 0x207F: return 'n';	/* ⁿ */
+	case 0x20A7: return 'P';	/* ₧ */
+	case 0x192: return 'f';		/* ƒ */
+	case 0x2310: return '-';	/* ⌐ */
+	case 0x2320: case 0x2321: return '|';	/* ⌠ ⌡ */
+	}
 	return '?';
 }
 
