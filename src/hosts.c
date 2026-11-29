@@ -98,8 +98,12 @@ static bool ask(const char *prompt, char *out, size_t size)
 {
 	size_t n = strlen(out);
 	for (;;) {
+		/* the end being typed stays in view: a long address scrolls left, a '<'
+		   showing there's more before it */
 		char b[65];
-		snprintf(b, sizeof b, "%s%s_", prompt, out);
+		int room = 63 - (int)strlen(prompt) - 1;	/* less the cursor */
+		if ((int)n <= room) snprintf(b, sizeof b, "%s%s_", prompt, out);
+		else snprintf(b, sizeof b, "%s<%s_", prompt, out + n - (room - 1));
 		snprintf(b + strlen(b), sizeof b - strlen(b), "%*s", 63 - (int)strlen(b), "");
 		screen_text(0, 30, b, 11, BG);
 		int k = key_wait();
