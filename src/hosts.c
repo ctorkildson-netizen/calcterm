@@ -26,6 +26,7 @@
 #include "screen.h"
 #include "settings.h"
 #include "hosts.h"
+#include "menu.h"
 
 #define MAX_HOSTS 40
 #define LIST_TOP 3
@@ -103,7 +104,7 @@ static bool ask(const char *prompt, char *out, size_t size)
 		snprintf(b + strlen(b), sizeof b - strlen(b), "%*s", 63 - (int)strlen(b), "");
 		screen_text(0, 30, b, 11, BG);
 		int k = key_wait();
-		if (k == VK_ESC) return false;
+		if (k == VK_ESC || k == K_QUIT) return false;
 		if (k == VK_ENTER) return n > 0;
 		if (k == VK_BS && n) out[--n] = 0;
 		else if (k >= 0x20 && k < 0x7f && n < size - 1) { out[n++] = (char)k; out[n] = 0; }
@@ -136,6 +137,7 @@ int hosts_pick(bool connected, char *host, uint16_t *port, char *name)
 		draw(sel, top, items, connected);
 		int k = key_wait();
 		if (k == VK_ESC) return HOSTS_CANCEL;
+		if (k == K_QUIT) { menu_leave(); return HOSTS_CANCEL; }
 		if (k == VK_UP && sel > 0) sel--;
 		if ((k == VK_DOWN || k == VK_TAB) && sel < items - 1) sel++;
 		if (k == VK_HOME) sel = 0;

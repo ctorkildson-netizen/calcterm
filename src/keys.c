@@ -39,7 +39,7 @@ static int translate(uint8_t c)
 	case KEY_ENTER: case KEY_RETURN: return VK_ENTER;
 	case KEY_BACKSPACE: return VK_BS;
 	case KEY_TAB: return VK_TAB;
-	case KEY_ESC: return VK_ESC;
+	case KEY_ESC: return (m_ctrl || sticky) ? K_QUIT : VK_ESC;	/* Ctrl+Esc: back to the shell */
 	case KEY_UP: return VK_UP;
 	case KEY_DOWN: return VK_DOWN;
 	case KEY_LEFT: return VK_LEFT;

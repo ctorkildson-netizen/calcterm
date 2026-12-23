@@ -127,7 +127,7 @@ static bool progress(const char *what, void *ctx)
 	keys_poll();
 	int k;
 	while ((k = keys_get()) >= 0)
-		if ((k & ~KF_ALT) == VK_ESC) return false;
+		if ((k & ~KF_ALT) == VK_ESC || (k & ~KF_ALT) == K_QUIT) return false;
 	return true;
 }
 
@@ -180,7 +180,7 @@ static bool ask_line(const char *prompt, char *out, size_t size, bool hidden)
 		int c = keys_get();
 		if (c < 0) { sleep_ms(10); continue; }
 		c &= ~KF_ALT;
-		if (c == VK_ESC) { screen_note("", 1); return false; }
+		if (c == VK_ESC || c == K_QUIT) { screen_note("", 1); return false; }
 		if (c == VK_ENTER) { screen_note("", 1); return true; }
 		if (c == VK_BS && n) out[--n] = 0;
 		else if (c >= 0x20 && c < 0x7f && n < size - 1) { out[n++] = (char)c; out[n] = 0; }
@@ -245,6 +245,10 @@ static void key(int k)
 	bool alt = (k & KF_ALT) != 0;
 	k &= ~KF_ALT;
 	if (k == K_MENU) { menu_run(&term); return; }
+	if (k == K_QUIT) {
+		if (!menu_leave()) screen_note(" No shell to go back to (no loader or card).", 3000);
+		return;
+	}
 	if (k == K_BRK) { link_break(); return; }
 	if (k == K_SHOT) { screen_draw(&term, false); shot_take(&term); return; }
 	if (k == K_WIDTH) { cfg.cols = cfg.cols == 80 ? 64 : 80; apply_settings(&term); return; }

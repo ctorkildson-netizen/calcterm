@@ -67,6 +67,10 @@ int main(int argc, char **argv)
 	printf("columns %d (settings %d)\n", t.cols, cfg.cols);
 	screen_draw(&t, false);
 	if (argc > 2) save(argv[2]);
+	static const int k5[] = { K_QUIT, 0 };	/* Ctrl+Esc: no shell here, so it says so and stays */
+	script = k5; pos = 0;
+	menu_run(&t);
+	printf("Ctrl+Esc: still here (no shell to go back to)\n");
 	static const int k3[] = { 't', 'q', 0 };
 	script = k3; pos = 0;
 	menu_run(&t);

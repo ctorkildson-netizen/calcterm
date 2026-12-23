@@ -147,6 +147,12 @@ static void keep_reading(vt *t)
 	while ((n = link_read(buf, sizeof buf)) > 0) vt_input(t, buf, n);
 }
 
+bool menu_leave(void)
+{
+	net_leave();			/* (so the next program's Wi-Fi joins at once) */
+	return picocalc_shell_exit();	/* (doesn't come back if it can go) */
+}
+
 void menu_run(vt *t)
 {
 	int sel = 0;
@@ -160,6 +166,11 @@ void menu_run(vt *t)
 		if (k < 0) { sleep_ms(5); continue; }
 		k &= ~KF_ALT;
 		if (k == VK_ESC || k == K_MENU || k == VK_F5) break;
+		if (k == K_QUIT) {
+			if (!menu_leave()) snprintf(note, sizeof note, "No shell to go back to (no loader or card).");
+			draw(sel);
+			continue;
+		}
 		if (k < 0x100 && tolower(k) >= 'a' && tolower(k) <= 'z') {
 			const char *h = strchr(hotkeys, tolower(k));
 			if (!h) continue;
@@ -180,8 +191,7 @@ void menu_run(vt *t)
 				if (settings_save(&why)) snprintf(note, sizeof note, "Saved in %s.", CFG_PATH);
 				else snprintf(note, sizeof note, "Not saved: %.30s", why);
 			} else if (sel == I_LEAVE) {
-				net_leave();		/* (so the next program's Wi-Fi joins at once) */
-				if (!picocalc_shell_exit())
+				if (!menu_leave())
 					snprintf(note, sizeof note, "No shell to go back to (no loader or card).");
 			}
 		}

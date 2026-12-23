@@ -37,7 +37,7 @@ static bool esc_pressed(void)
 	keys_poll();
 	int k;
 	while ((k = keys_get()) >= 0)
-		if ((k & ~KF_ALT) == VK_ESC) return true;
+		if ((k & ~KF_ALT) == VK_ESC || (k & ~KF_ALT) == K_QUIT) return true;	/* (Ctrl+Esc too: stop first, leave after) */
 	return false;
 }
 
@@ -276,7 +276,7 @@ static bool pick(char *path, size_t size, uint32_t *bytes, uint32_t *mtime)
 		int k;
 		do { keys_poll(); k = keys_get(); if (k < 0) sleep_ms(10); } while (k < 0);
 		k &= ~KF_ALT;
-		if (k == VK_ESC) return false;
+		if (k == VK_ESC || k == K_QUIT) return false;
 		if (k == VK_UP && sel > 0) sel--;
 		if (k == VK_DOWN && sel < n_entries - 1) sel++;
 		if (k == VK_PGUP) sel = sel > LIST_ROWS ? sel - LIST_ROWS : 0;
